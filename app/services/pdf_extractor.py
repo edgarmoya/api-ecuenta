@@ -4,6 +4,16 @@ import os
 
 from typing import Literal, Union
 
+# tabula-py spawns a JVM per call; cap its memory so it fits small hosts (e.g. Render 512 MB).
+# Override the heap with the TABULA_JAVA_XMX env var (e.g. "256m").
+JAVA_OPTIONS = [
+    f"-Xmx{os.getenv('TABULA_JAVA_XMX', '192m')}",
+    "-Xss512k",
+    "-XX:+UseSerialGC",
+    "-XX:TieredStopAtLevel=1",
+    "-Djava.awt.headless=true",
+]
+
 
 class PdfExtractor:
     """Extracts table information from PDF files"""
@@ -97,6 +107,7 @@ class PdfExtractor:
                 pages="all",
                 guess=True,
                 encoding="latin-1",
+                java_options=JAVA_OPTIONS,
             )
         except FileNotFoundError:
             raise

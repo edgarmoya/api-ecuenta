@@ -4,8 +4,8 @@ from typing import List, Optional, Literal
 from .transaction import TransactionData
 
 class PdfContentRequest(BaseModel):
-    file: UploadFile = File(...),
-    status: Literal['all', 'successful', 'failed'] = Query('sucessful', description="Estado de laa transacción")
+    file: UploadFile = File(...)
+    status: Literal['all', 'successful', 'failed'] = Query('successful', description="Estado de la transacción")
     page: Optional[int] = Query(None, ge=1, description="Número de página a extraer")
     limit: Optional[int] = Query(None, ge=5, description="Cantidad de transacciones por página")
 
