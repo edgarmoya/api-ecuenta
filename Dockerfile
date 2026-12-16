@@ -1,12 +1,10 @@
-# Usar una imagen base con Python
-FROM python:3.11.7
+# Usar una imagen base ligera con Python
+FROM python:3.14-slim-bookworm
 
-# Instala OpenJDK 17
-RUN apt update && apt install -y openjdk-17-jdk && rm -rf /var/lib/apt/lists/*
-
-# Configurar JAVA_HOME
-ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-ENV PATH="$JAVA_HOME/bin:$PATH"
+# Solo el runtime de Java (headless) que necesita tabula-py, no el JDK completo
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /code
 
@@ -16,4 +14,4 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
 COPY ./app /code/app
 
-CMD ["fastapi", "run", "app/main.py", "--proxy-headers", "--port", "80"]
+CMD ["fastapi", "run", "app/main.py", "--proxy-headers", "--port", "80", "--workers", "1"]
